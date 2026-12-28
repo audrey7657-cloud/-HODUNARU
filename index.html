@@ -1,0 +1,26 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>물 밖의 구조팀 — 두 번 찍힌 오후</title>
+<style>body{margin:0;display:grid;place-items:center;height:100dvh;background:#102521;color:#fce5af;text-align:center}h1{font:700 clamp(30px,6vw,66px) serif;letter-spacing:-.06em}progress{width:min(66vw,370px);accent-color:#e2b465}p{color:#fff3d9;font:17px sans-serif}button{padding:12px 28px;font-size:18px}</style>
+<main>두 번 찍힌 오후<h1>물 밖의 구조팀</h1><progress max="25" value="0"></progress><p role="status">그림과 소리를 불러오고 있어요.</p><button hidden onclick="location.reload()">다시 열기</button></main>
+<script>
+(async()=>{
+ const meter=document.querySelector('progress'),status=document.querySelector('p'),parts=[]
+ let pos=0
+ async function read(){while(pos<25){const i=pos++
+ for(let n=0;n<3;n++)try{
+ const res=await fetch('part'+String(i).padStart(2,'0')+'.bin')
+ if(!res.ok)throw Error('asset')
+ parts[i]=await res.arrayBuffer()
+ meter.value++
+ status.textContent='그림과 소리를 불러오고 있어요. '+meter.value*4+'%'
+ break
+ }catch(e){if(n===2)throw e;await new Promise(ok=>setTimeout(ok,700))}}}
+ try{
+ if(!window.DecompressionStream)throw Error('browser')
+ await Promise.all(Array.from({length:5},read))
+ const bytes=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()
+ if(bytes.byteLength!==23666273)throw Error('length')
+ const html=new TextDecoder().decode(bytes)
+ document.open();document.write(html);document.close()
+ }catch(e){status.textContent=e.message==='browser'?'최신 크롬이나 사파리에서 열어 주세요.':'연결을 확인하고 다시 열어 주세요.';document.querySelector('button').hidden=false}
+})()
+</script></html>
