@@ -9,15 +9,30 @@ function sound(type='tap'){
  let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=type==='ok'?840:type==='low'?170:540;o.frequency.exponentialRampToValueAtTime(type==='ok'?1120:240,t+.08);g.gain.value=.045;g.gain.exponentialRampToValueAtTime(.0001,t+.15);o.connect(g).connect(ac.destination);o.start();o.stop(t+.16)}catch{}
 }
 function btn(label,fn,c='',attr=''){return '<button class="'+c+'" data-f="'+(actions.push(fn)-1)+'" '+attr+'>'+label+'</button>'}
-document.addEventListener('click',e=>{let el=e.target.closest('[data-f]');if(el){sound();actions[el.dataset.f]?.()}})
+document.addEventListener('click',e=>{if(e.target.closest('.story .photo')&&document.querySelectorAll('.line button').length===1){$('.line button').click();return}let el=e.target.closest('[data-f]');if(el){sound();actions[el.dataset.f]?.()}})
 function esc(t){return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
-function img(n,k='',style=''){let i=n>=46?6:n===45?5:Math.floor(n/9),m=i===6?2:i===5?1:3,j=i===6?n-46:n%9;
+const masters=[[0],[1,3],[2],[5,6],[9,10,12,17],[19,20,24,26],[27,28,29,33],[11,13,14,15],[22,23,25,50],[30,31,34,35],[4,7,8,18],[40,42,43,44]]
+const photos=new Map()
+masters.forEach((list,id)=>list.forEach((n,j)=>photos.set(n,[id,j,id===3||list.length===1?1:2,id===1||list.length===1?1:2])))
+function story(n,a){
+ let label=a.includes('　·　')?a.split('　·　'):[];
+ let caption=label.length?a:(['다온','윤하','서우','건우','선생님','엄마','강사님','우리 반','다른 반 선생님'].includes(a)?chapterNames[flow[s.i].ch]:a)
+ let shape=[1,3].includes(n)?'half':[5,6].includes(n)?'cine':''
+ let cap=n===45?1500:shape==='cine'?1520:photos.has(n)?940:640
+ return '<div class="story"><div class="caption">'+caption+'</div><div class="photo '+shape+'" style="--cap:'+cap+'px">'+img(n)+'</div></div>'
+}
+function img(n,k='',style=''){
+ if(photos.has(n)){
+  let [id,j,u,v]=photos.get(n),x=j%u,y=Math.floor(j/u)
+  return '<i aria-hidden="true" class="art '+k+' hd'+id+'" style="background-image:url(hd'+id+'.webp);background-size:'+u*101+'% '+v*101+'%;background-position:'+((x*101+.5)/(u*101-100)*100)+'% '+((y*101+.5)/(v*101-100)*100)+'%;'+style+'"></i>'
+ }
+ let i=n>=46?6:n===45?5:Math.floor(n/9),m=i===6?2:i===5?1:3,j=i===6?n-46:n%9;
 return '<i aria-hidden="true" class="art '+k+'" style="background-image:url(reel'+i+'.webp);background-size:'+(m*101)+'% '+(m*101)+'%;background-position:'+((j%m*101+.5)/(m*101-100)*100)+'% '+((Math.floor(j/m)*101+.5)/(m*101-100)*100)+'%;'+style+'"></i>'}
-function bg(n){return '<div class="pan"><div class="clip">'+img(n)+'</div></div><div class="veil"></div><div class="wide">'+img(n)+'</div>'}
+function bg(n){return '<div class="pan"><div class="clip">'+img(n)+'</div></div><div class="veil"></div>'}
 function reset(){clearInterval(ticker);actions=[];paper.close();root.scrollTop=0}
 function pop(html){paper.innerHTML=html;paper.showModal();paper.scrollTop=0}
 function close(){paper.close()}
-function nav(){return '<nav><small><b>0'+flow[s.i].ch+'</b>　'+chapterNames[flow[s.i].ch]+'</small>'+btn('수첩',notebook)+btn('도움',hint)+btn('메뉴',menu)+'</nav>'}
+function nav(){return '<nav><small>'+chapterNames[flow[s.i].ch]+'　'+(s.i-flow.findIndex(f=>f.ch===flow[s.i].ch)+1)+' / '+flow.filter(f=>f.ch===flow[s.i].ch).length+'</small>'+btn('수첩',notebook)+btn('도움',hint)+btn('메뉴',menu)+'</nav>'}
 function home(){reset();s=read()||s;root.innerHTML=bg(0)+'<div class="front"><p class="gold">사진에 없는 아이</p><h1>우리 반은<br>스물여덟 명</h1><div class="menu">'+(s?btn('이어하기',render):'')+btn('새 이야기',()=>s?pop('<h3>이 기기의 이전 이야기를 지우고 시작할까?</h3>'+btn('이전 기록 남기기',close)+btn('새로 시작',start)):start())+btn('수업 안내',guide)+'</div></div>'}
 function start(){s={i:0,begin:Date.now(),v:{},t:{},notes:[],answers:{},wrong:{},help:{},log:[],visited:[]};render()}
 function step(k){s.i=k==null?s.i+1:labels[k];s.t={};render()}
@@ -39,7 +54,7 @@ function render(){reset();let f=flow[s.i];if(!s.visited.includes(s.i))s.visited.
  let t=typeof f.t==='function'?f.t(s.v):f.t,n=typeof f.n==='function'?f.n(s.v):f.n;
  if(s.log.at(-1)!==f.a+'　'+t)s.log.push(f.a+'　'+t);save();
  let ops=typeof f.opts==='function'?f.opts(s.v):f.opts;
- root.innerHTML=bg(n)+nav()+'<section class="line"><div class="speaker">'+f.a+'</div><p>'+esc(t)+'</p><div class="row">'+(ops||[['다음　›']]).map(([label,key,val,jump],i)=>btn(label,()=>{if(key){s.v[key]=val;s.log.push('윤하의 선택　'+label)}step(jump)},i===0&&(!ops||ops.length===1)?'go':'')).join('')+'</div></section>'
+ root.innerHTML=nav()+story(n,f.a)+'<section class="line"><div class="speaker">'+(f.a.includes('　·　')?'윤하의 기록':(['운동장 느티나무 밑','그날 사진에 없는 사람','편집실','마지막 장면','버스 창가','그날을 떠올리며'].includes(f.a)?'윤하의 기록':f.a))+'</div><p>'+esc(t)+'</p><div class="row">'+(ops||[['다음　›']]).map(([label,key,val,jump],i)=>btn(label,()=>{if(key){s.v[key]=val;s.log.push('윤하의 선택　'+label)}step(jump)},i===0&&(!ops||ops.length===1)?'go':'')).join('')+'</div></section>'
 }
 function work(n,title,prompt,main,buttons='',message=''){root.innerHTML=bg(n)+nav()+'<section class="work '+(!main?'solo':'')+'"><div class="prompt"><b>'+title+'</b>'+prompt+'</div>'+main+'<div class="actions">'+buttons+'</div><div role="status" class="tip">'+message+'</div></section>';save()}
 function board(stuff){return '<div class="board">'+stuff+'</div>'}
@@ -189,7 +204,7 @@ say(22,'윤하','너지. 그 편지.')
 say(24,'다온','……아. 느낌표 하나만 쓸걸.')
 say(22,'다온','나도 수영 잘하니까 가서 잡아당기면 되는 줄 알았어. 선생님이 그러다가 나까지 위험해질 수 있었다고 하셨어.')
 say(24,'다온','그때는 하나도 안 무서웠는데, 집에 가니까 무섭더라. 네가 나까지 말려 줬잖아.')
-say(23,'윤하','그런데 왜 나한테 말 안 했어?')
+say(22,'윤하','그런데 왜 나한테 말 안 했어?')
 say(24,'다온','너 수영 못 해서 속상했잖아. 내 얘기까지 하면 더 속상할까 봐.')
 say(6,'윤하',v=>v.mood===1?'나 내기 못 해서 조금만 속상했거든?':'내가 언제 속상해했어?')
 say(24,'다온','너 버스에서 울었잖아. 창문에 다 비쳤거든.')
@@ -218,9 +233,9 @@ task('버스에서도 윤하의 얼굴이 창에 비쳤어. 사진 맨 오른쪽
 })
 say(42,'선생님','그럼 이제 몇 명이지?')
 say(25,'우리 반','스물여덟 명이요!')
-say(26,'다온','야, 진 사람이 아이스크림 사기. 기억나?')
-say(26,'윤하','수영도 안 했는데 내가 어떻게 이겨?')
-say(26,'다온','그러니까 내가 졌다고.')
+say(23,'다온','야, 진 사람이 아이스크림 사기. 기억나?')
+say(24,'윤하','수영도 안 했는데 내가 어떻게 이겨?')
+say(50,'다온','그러니까 내가 졌다고.')
 const ends=['스물여덟 명','카메라 뒤의 아이','보여 주지 않은 영상','다시 찍는 여름'];
 say(45,'윤하','우리 반은 스물여덟 명이다.\n그날 찍은 사진에는 스물여덟 명이 모두 있었다.',[['사진첩 덮기']])
 task('마지막은 새로운 장소야. 생존수영에서 배운 것을 반 친구들에게 전할 짧은 장면을 만들어 봐.',(t,v)=>work(26,'끝　·　'+ends[v.end],'촬영 윤하　　출연 우리 반 스물여덟 명',board(img([45,8,43,7][v.end])),btn('방학 편지 열기',()=>step(),'go'),['건우가 사진 둘레에 우리 이름을 하나씩 썼다. 내 이름은 창문 옆이었다.','카메라를 돌려드리는데 선생님이 기자 이름표를 내게 주셨다. 이름 아래에는 ‘찍지 말아야 할 때를 아는 사람’이라고 쓰여 있었다.','서우가 내 손에 작은 사진을 쥐여 줬다. 빈 수영장에 햇빛만 가득했다. 뒷면엔 ‘이건 우리 둘만 보자.’','타이머가 울리기 전에 서우랑 다온이가 내 자리를 비워 줬다. 이번에는 카메라 앞에서 맘껏 웃었다.'][v.end]))
