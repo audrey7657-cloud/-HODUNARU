@@ -1,0 +1,38 @@
+.work,.strip,.sheet{position:relative}
+.insert{position:absolute;inset:0;overflow:hidden;z-index:7;background:#10231f;display:grid;place-items:center;pointer-events:auto;isolation:isolate}
+.stillbox{width:100%;height:100%;position:relative;overflow:hidden}
+.insert.framed{container-type:size;background:#10231f}
+.framed .stillbox{width:min(100cqw,177.77cqh);aspect-ratio:16/9;height:auto;box-shadow:0 0 0 1px #85663e}
+.insert .art{animation:expose .125s ease-out both}
+@keyframes expose{from{opacity:.52}to{opacity:1}}
+.fieldArt{position:relative;overflow:hidden;width:min(100%,48vh,480px);aspect-ratio:16/9;margin:0 auto .6em;box-shadow:0 0 0 1px #654c36}
+.letterart{position:relative;aspect-ratio:16/9;width:min(100%,56vh);margin:auto}
+.sheet.slip .fieldArt{width:min(100%,36vh)}
+.work .keypad .fieldArt{width:100%;grid-column:1/-1}
+.art{backface-visibility:hidden}
+.story .photo .art{animation:expose .18s ease-out both}
+.story .photo{max-height:100%}
+#screen .work:has(.insert){touch-action:none}
+#screen .photo .art,.board .art{image-rendering:auto}
+@media(max-height:550px) and (orientation:landscape){.work .fieldArt{width:min(100%,41vh)}.sheet.slip .fieldArt{width:29vh}.work .keypad .fieldArt{width:30vh}.sheet.keypad h2{font-size:1.2em}}
+/* The same ink and paper as the camera journal, for both reading and handling objects. */
+:root{--sun:#edbc75;--green:#182823;--cream:#f6e6c4;--ink:#261f1b;--rust:#8b331f}
+#screen:has(.story),#screen:has(.work),.work{background:#172923}
+#screen:has(.front) .veil{background:linear-gradient(90deg,#0e211be3,#12231e80 35%,transparent 64%)}
+#screen .art{image-rendering:auto}
+.story .photo,.board,.fieldArt,.tile span,.project,.stillbox,.front + .veil{isolation:isolate}
+.story .photo:after,.board:after,.stillbox:after,.fieldArt:after,.tile span:after{content:"";position:absolute;inset:0;pointer-events:none;background:#4b463e;mix-blend-mode:color;opacity:.22;box-shadow:inset 0 0 0 1.5px #281d18}
+#screen .photo{box-shadow:0 0 0 2px #201917,0 0 0 3px #ab8855}
+#screen:has(.front) .art{filter:saturate(.79)}
+.sheet .letter{letter-spacing:0}
+#screen .tile{transform-origin:50% 10%;transition:transform .21s}
+#screen .tile.on{transform:translateY(-3px) rotate(-1.5deg)}
+#screen .actions button,#screen .tile,.sheet,dialog{border-color:#201915}
+#screen .actions button{box-shadow:0 3px #090e0b}
+#screen .stamp{font-family:var(--hand);font-size:1.13em;line-height:1.22;padding:.15em .48em}
+#screen .pin{background:#172823dd}
+#screen .pin.on{background:#edc685!important}
+#screen .tip{color:#ffdb98}
+#screen .prompt b{color:#f4c07b}
+@media(orientation:portrait){#screen:has(.front) .veil{background:linear-gradient(0deg,#0c211ff7 2%,#0b201ad6 25%,transparent 57%)}}
+#screen[inert]{cursor:wait}
